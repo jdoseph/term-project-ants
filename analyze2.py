@@ -2,6 +2,9 @@ import json, numpy as np
 from scipy import stats
 from analyze import load, recovered, recovery_time, IDEAL, L_UP, L_LO, q
 d = load()
+for c in ("baseline", "control_equal", "no_scent"):
+    if len(d[c]) != 10:
+        raise SystemExit(f"{c}: expected 10 seeds, found {len(d[c])}. Finish final_experiments.py first.")
 floor = np.median([r["pre_rate"] for r in d["no_scent"]])
 FUNC = 3 * floor
 print(f"no-scent (random search) median throughput = {floor:.0f}/1000 ticks;  functional threshold = {FUNC:.0f}\n")
@@ -41,12 +44,12 @@ xs=[];ys=[]
 for c,dv in [("decay_0.008",0.008),("baseline",0.015),("decay_0.03",0.03)]:
     for r in d[c]:
         if functional(r): xs.append(dv); ys.append(int(recovered(r)))
-print("decay (0.008,0.015,0.03) vs recovered, Spearman:", stats.spearmanr(xs,ys))
+rho, p = stats.spearmanr(xs, ys); print("decay (0.008,0.015,0.03) vs recovered, Spearman:", f"rho = {rho:.3f}, p = {p:.4f}")
 xs=[];ys=[]
 for c,ev in [("evap_0.015",0.015),("baseline",0.03),("evap_0.06",0.06)]:
     for r in d[c]:
         if functional(r): xs.append(ev); ys.append(int(recovered(r)))
-print("evaporation (0.015,0.03,0.06) vs recovered, Spearman:", stats.spearmanr(xs,ys))
+rho, p = stats.spearmanr(xs, ys); print("evaporation (0.015,0.03,0.06) vs recovered, Spearman:", f"rho = {rho:.3f}, p = {p:.4f}")
 # baseline details
 print("\nbaseline pre-seal: median throughput", q([r['pre_rate'] for r in d['baseline']],50),
       " median trip len", q([r['pre_len'] for r in d['baseline']],50), "(optimal 52)")
@@ -61,5 +64,6 @@ c = make_colony(0, True); L1,n1 = astar(c.blocked, WORLD["home"], WORLD["food"],
 old = c.blocked.copy(); seal_gap(c, WALL_X, UP_Y, HALF)
 # stale plan: does the old optimal path still exist? it used the upper gap, which is now blocked
 L2,n2 = astar(c.blocked, WORLD["home"], WORLD["food"], 10)
+assert (L1, L2) == (L_UP, L_LO), f"A* gives {L1}/{L2}, analyze.py assumes {L_UP}/{L_LO}"
 print(f"\nA*: before seal {L1} steps ({n1} nodes expanded); after seal with updated map {L2} steps ({n2} nodes)")
 print("n ants:", WORLD["n_ants"])

@@ -17,7 +17,7 @@ func = lambda r: r["pre_rate"] >= FUNC
 
 # ---------------- Fig 1: scent fields, baseline seed 0 ----------------
 import os
-_sp = "snaps_baseline_seed0.pkl" if os.path.exists("snaps_baseline_seed0.pkl") else os.path.join("results", "snaps_baseline_seed0.pkl")
+_sp = os.path.join("results", "snaps_baseline_seed0.pkl")
 snaps = pickle.load(open(_sp, "rb"))
 c0 = make_colony(0, True); open_blocked = c0.blocked.copy()
 seal_gap(c0, WALL_X, UP_Y, HALF); sealed_blocked = c0.blocked.copy()
@@ -51,8 +51,9 @@ ax.axvline(0, color="k", lw=0.8, ls="--")
 ax.set(xlabel="ticks relative to seal", ylabel="food arrivals per 1,000 ticks", xlim=(-1000, 4000), ylim=(-100, 3400))
 ax.text(60, 3120, "seal", fontsize=6.5)
 from matplotlib.lines import Line2D
-ax.legend(handles=[Line2D([0], [0], color="tab:green", lw=1.2, label="recovered (4 seeds)"),
-                   Line2D([0], [0], color="tab:red", lw=1.2, label="did not recover (6 seeds)")], loc="upper right", frameon=False)
+n_rec = sum(recovered(r) for r in d["baseline"]); n_not = len(d["baseline"]) - n_rec
+ax.legend(handles=[Line2D([0], [0], color="tab:green", lw=1.2, label=f"recovered ({n_rec} seeds)"),
+                   Line2D([0], [0], color="tab:red", lw=1.2, label=f"did not recover ({n_not} seeds)")], loc="upper right", frameon=False)
 fig.tight_layout(pad=0.3); fig.savefig("figures/fig2_recovery.pdf"); fig.savefig("figures/fig2_recovery.png", dpi=200); plt.close(fig)
 
 # ---------------- Fig 3: route preference by condition ----------------

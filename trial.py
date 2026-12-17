@@ -2,7 +2,7 @@
 One experimental trial, shared by tuning and the final experiments.
 
 World: wall with two gaps symmetric about the nest-food axis. With the shelf,
-the lower route is longer (A*: 52 vs 99 steps); without it they are equal.
+the lower route is longer (A*: 52 vs 75 steps); without it they are equal.
 Phase 1 (PRE ticks): colony runs, we record which gap it uses.
 Phase 2 (POST ticks): the UPPER (short) gap is sealed; we record recovery.
 """

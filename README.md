@@ -25,10 +25,14 @@ Python 3.10+ (developed on 3.12).
                                      # Resumable: finished trials in results.jsonl are skipped.
     python analyze2.py               # statistics quoted in the report
     python make_figures.py           # the four report figures (writes ./figures)
+    python test_smoke.py             # route lengths, determinism, results complete (~1 min)
 
 `results/` holds the raw output of the 150 trials used in the report
 (`results.jsonl`, plus the Figure 1 snapshots), so `analyze2.py` and
 `make_figures.py` run as-is without rerunning the experiments.
+`final_experiments.py` appends to `results/results.jsonl` and skips finished
+trials, so with the committed file it does nothing. Delete
+`results/results.jsonl` and `results/snaps_baseline_seed0.pkl` to rerun from scratch.
 
 ## Files
 
@@ -40,6 +44,8 @@ Python 3.10+ (developed on 3.12).
 | `final_experiments.py` | The 15 conditions x 10 seeds |
 | `analyze.py`, `analyze2.py` | Recovery rules and the statistics in the report |
 | `make_figures.py` | Report figures |
+| `test_smoke.py` | Smoke tests |
+| `docs/related_work.md` | References and follow-up experiment ideas |
 | `viewer.py` | Live demo |
 | `tune.py`, `tune2.py`, `tune3.py` | Pilot runs used to choose baseline settings (seeds 100-103) |
 | `results/results.jsonl` | Raw results, one line per trial |
@@ -57,3 +63,25 @@ Python 3.10+ (developed on 3.12).
   median). The working threshold was added after seeing the no-scent result.
 
 No participant data, credentials or API keys are used or stored.
+
+## Known limitations
+
+These are properties of the model as run for the report. They are documented
+here rather than changed, because changing them would invalidate the 150
+committed trials.
+
+* Trip lengths are counted from the edge of the nest disc (radius 8), while
+  A* starts at the nest centre. Single trips can therefore be shorter than the
+  A* optimum, and trip-efficiency ratios (A* length / median trip) are biased
+  upward by up to about 8 steps per trip.
+* `seal_gap` turns gap cells into walls while ants may stand on them. Ants
+  trapped there circle until they hit the 1,600-step respawn, which slightly
+  lowers post-seal throughput (a conservative bias against "recovered").
+* Scent diffusion uses `np.roll`, so scent wraps across opposite grid edges.
+  The nest and food sit far from the edges, so the effect should be small.
+* Arrivals are stamped with the tick before the step, so each 1,000-tick
+  window holds 999 ticks. Pre- and post-seal windows are affected equally.
+* `analyze.py`'s printed table does not apply the working-colony filter;
+  `analyze2.py` does and gives the reported numbers.
+* `tune*.py` are pilot scripts kept for the record; `tune2.py` refers to an
+  older shelf (lower route 99 steps).

@@ -5,6 +5,8 @@ Summarise results.jsonl. Rules fixed before looking at results:
   RECOVERY TIME := first 250-tick bin after the seal that starts two consecutive
                    bins each holding >= 0.5*(52/75)*pre_rate*(250/1000) arrivals
   LOCKED-IN SHORT := late_up >= 80 (percent of gap occupancy via the short gap)
+The table printed here does NOT apply the working-colony filter; analyze2.py does,
+and analyze2.py gives the numbers quoted in the report.
 """
 import json, collections
 import numpy as np
@@ -13,10 +15,7 @@ L_UP, L_LO = 52, 75
 IDEAL = L_UP / L_LO
 BIN, PREBINS = 250, 4          # curve starts 1000 ticks before the seal
 
-def load(path="results.jsonl"):
-    import os
-    if not os.path.exists(path):
-        path = os.path.join("results", "results.jsonl")
+def load(path="results/results.jsonl"):
     d = collections.defaultdict(list)
     for line in open(path):
         r = json.loads(line); d[r["cond"]].append(r)

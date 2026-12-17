@@ -1,6 +1,7 @@
 """
 Final experiment suite. Resumable: each finished (condition, seed) is appended
-to results.jsonl and skipped on rerun.
+to results/results.jsonl and skipped on rerun.
+Delete that file (and results/snaps_baseline_seed0.pkl) to rerun from scratch.
 
     python final_experiments.py            # run everything (about 25 min, 1 CPU)
 
@@ -11,7 +12,7 @@ import numpy as np
 from trial import run_trial
 
 SEEDS = range(10)
-OUT = "results.jsonl"
+OUT = os.path.join("results", "results.jsonl")
 
 # (name, kwargs). Everything not listed uses the baseline defaults in ants.py
 # (evaporation 0.03, deposit_decay 0.015).
@@ -38,6 +39,7 @@ if os.path.exists(OUT):
     for line in open(OUT):
         r = json.loads(line); done.add((r["cond"], r["seed"]))
 
+os.makedirs("results", exist_ok=True)
 t0 = time.time()
 for name, kw in CONDITIONS:
     for seed in SEEDS:
@@ -49,7 +51,7 @@ for name, kw in CONDITIONS:
             kw2.update(snap_pre=(500, 1500, 5000), snap_post=(500, 4000))
         r = run_trial(seed, **kw2)
         if r["snaps"]:
-            pickle.dump(r["snaps"], open("snaps_baseline_seed0.pkl", "wb"))
+            pickle.dump(r["snaps"], open(os.path.join("results", "snaps_baseline_seed0.pkl"), "wb"))
         r.pop("snaps")
         r["cond"] = name
         with open(OUT, "a") as fh:
